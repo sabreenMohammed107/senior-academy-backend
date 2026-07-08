@@ -1,0 +1,323 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Senior Academy API",
+        "description": "Public REST API for the Senior Academy certificate verification portal, consumed by the Next.js frontend.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/",
+            "description": "Current environment"
+        }
+    ],
+    "paths": {
+        "/api/v1/certificates/verify": {
+            "get": {
+                "tags": [
+                    "Certificates"
+                ],
+                "summary": "Check whether a certificate code exists and its verification status",
+                "description": "Lightweight lookup used by the frontend to validate a certificate code before fetching full details.",
+                "operationId": "580b07f688f8c4255a82cdc043019841",
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "query",
+                        "description": "The unique alphanumeric certificate code, e.g. DERT-12294",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "DERT-12294"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Certificate code found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "exists": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "certificate_code": {
+                                            "type": "string",
+                                            "example": "DERT-12294"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "verified",
+                                            "enum": [
+                                                "verified",
+                                                "pending"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Certificate code not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "exists": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Certificate not found."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The code query parameter is missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/certificates/{id}": {
+            "get": {
+                "tags": [
+                    "Certificates"
+                ],
+                "summary": "Fetch full certificate details by certificate code",
+                "description": "Returns full certificate data (instructor reviews, interview video URL, PDF download URL) only once the certificate has been verified by an administrator. While a certificate is still `pending`, this returns a lightweight status message instead of the full record, so unverified results are never exposed publicly. `{id}` is the unique alphanumeric certificate_code (e.g. DERT-12294), not the numeric database id.",
+                "operationId": "2ad08a0491aab2767fba52a3c851d663",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The unique alphanumeric certificate code",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "DERT-12294"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Certificate is verified — full record returned. If the certificate exists but is still pending, a status message is returned instead (same 200 status, no `data` envelope).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "certificate_code": {
+                                                    "type": "string",
+                                                    "example": "DERT-12294"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "pending"
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "example": "This certificate is currently pending verification. Please check back later."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Certificate not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Certificate not found."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/courses": {
+            "get": {
+                "tags": [
+                    "Courses"
+                ],
+                "summary": "List all recommended courses",
+                "description": "Paginated course catalog used by the \"View All Courses\" page.",
+                "operationId": "3522f88b734e2061541a8dbd0b6be53c",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated course list",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/home": {
+            "get": {
+                "tags": [
+                    "Home"
+                ],
+                "summary": "Fetch bundled homepage content: About Us, Contact Us, and recommended courses",
+                "description": "Single call for the Next.js landing page — everything needed before the visitor searches for a certificate.",
+                "operationId": "f7152b61253b9b4d63fecb28c7460571",
+                "responses": {
+                    "200": {
+                        "description": "Homepage content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "about": {
+                                                    "properties": {
+                                                        "heading": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        },
+                                                        "body": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        },
+                                                        "mission": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "contact": {
+                                                    "properties": {
+                                                        "email": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        },
+                                                        "phone": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        },
+                                                        "address": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        },
+                                                        "social": {
+                                                            "properties": {
+                                                                "facebook": {
+                                                                    "type": "string",
+                                                                    "nullable": true
+                                                                },
+                                                                "twitter": {
+                                                                    "type": "string",
+                                                                    "nullable": true
+                                                                },
+                                                                "linkedin": {
+                                                                    "type": "string",
+                                                                    "nullable": true
+                                                                }
+                                                            },
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "courses": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Certificates",
+            "description": "Certificate verification and lookup endpoints"
+        },
+        {
+            "name": "Courses",
+            "description": "Courses"
+        },
+        {
+            "name": "Home",
+            "description": "Home"
+        }
+    ]
+}

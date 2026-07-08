@@ -6,4 +6,25 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Senior Academy brand palette, sampled from public/imgs/logo */
+    --color-brand-50: #fdf2f2;
+    --color-brand-100: #fbe0e0;
+    --color-brand-200: #f6c2c2;
+    --color-brand-300: #ec9797;
+    --color-brand-400: #dd6666;
+    --color-brand-500: #c33a3a;
+    --color-brand-600: #a80e0e;
+    --color-brand-700: #8a0a0a;
+    --color-brand-800: #6b0808;
+    --color-brand-900: #4d0606;
+
+    --color-ink-50: #f2f2f2;
+    --color-ink-100: #e0e0e0;
+    --color-ink-200: #c2c2c2;
+    --color-ink-500: #5c5c5c;
+    --color-ink-700: #333333;
+    --color-ink-800: #262626;
+    --color-ink-900: #1a1a1a;
+    --color-ink-950: #121212;
 }
