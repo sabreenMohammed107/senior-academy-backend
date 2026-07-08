@@ -54,6 +54,10 @@
                                                 "verified",
                                                 "pending"
                                             ]
+                                        },
+                                        "general": {
+                                            "description": "Site-wide About Us / Contact Us data, present on every API response.",
+                                            "type": "object"
                                         }
                                     },
                                     "type": "object"
@@ -74,6 +78,9 @@
                                         "message": {
                                             "type": "string",
                                             "example": "Certificate not found."
+                                        },
+                                        "general": {
+                                            "type": "object"
                                         }
                                     },
                                     "type": "object"
@@ -124,7 +131,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Certificate is verified — full record returned. If the certificate exists but is still pending, a status message is returned instead (same 200 status, no `data` envelope).",
+                        "description": "Certificate is verified — full record returned. If the certificate exists but is still pending, a status message is returned instead (same 200 status, no `data` envelope). Every response also carries the site-wide `general` block.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -132,6 +139,9 @@
                                         {
                                             "properties": {
                                                 "data": {
+                                                    "type": "object"
+                                                },
+                                                "general": {
                                                     "type": "object"
                                                 }
                                             },
@@ -150,6 +160,9 @@
                                                 "message": {
                                                     "type": "string",
                                                     "example": "This certificate is currently pending verification. Please check back later."
+                                                },
+                                                "general": {
+                                                    "type": "object"
                                                 }
                                             },
                                             "type": "object"
@@ -168,6 +181,9 @@
                                         "message": {
                                             "type": "string",
                                             "example": "Certificate not found."
+                                        },
+                                        "general": {
+                                            "type": "object"
                                         }
                                     },
                                     "type": "object"
@@ -209,6 +225,10 @@
                                             "items": {
                                                 "type": "object"
                                             }
+                                        },
+                                        "general": {
+                                            "description": "Site-wide About Us / Contact Us data, present on every API response.",
+                                            "type": "object"
                                         }
                                     },
                                     "type": "object"
@@ -224,7 +244,7 @@
                 "tags": [
                     "Home"
                 ],
-                "summary": "Fetch bundled homepage content: About Us, Contact Us, and recommended courses",
+                "summary": "Fetch bundled homepage content: recommended courses, plus the general About Us / Contact Us data every endpoint carries",
                 "description": "Single call for the Next.js landing page — everything needed before the visitor searches for a certificate.",
                 "operationId": "f7152b61253b9b4d63fecb28c7460571",
                 "responses": {
@@ -236,9 +256,25 @@
                                     "properties": {
                                         "data": {
                                             "properties": {
+                                                "courses": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "general": {
+                                            "description": "Site-wide About Us / Contact Us data, present on every API response.",
+                                            "properties": {
                                                 "about": {
                                                     "properties": {
                                                         "heading": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        },
+                                                        "subLogo": {
                                                             "type": "string",
                                                             "nullable": true
                                                         },
@@ -255,6 +291,10 @@
                                                 },
                                                 "contact": {
                                                     "properties": {
+                                                        "subTitle": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        },
                                                         "email": {
                                                             "type": "string",
                                                             "nullable": true
@@ -286,12 +326,6 @@
                                                         }
                                                     },
                                                     "type": "object"
-                                                },
-                                                "courses": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object"
-                                                    }
                                                 }
                                             },
                                             "type": "object"

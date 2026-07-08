@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CertificateResource;
 use App\Models\Certificate;
+use App\Support\GeneralApiData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
@@ -34,6 +35,7 @@ class CertificateController extends Controller
                         new OA\Property(property: 'exists', type: 'boolean', example: true),
                         new OA\Property(property: 'certificate_code', type: 'string', example: 'DERT-12294'),
                         new OA\Property(property: 'status', type: 'string', enum: ['verified', 'pending'], example: 'verified'),
+                        new OA\Property(property: 'general', description: 'Site-wide About Us / Contact Us data, present on every API response.', type: 'object'),
                     ]
                 )
             ),
@@ -44,6 +46,7 @@ class CertificateController extends Controller
                     properties: [
                         new OA\Property(property: 'exists', type: 'boolean', example: false),
                         new OA\Property(property: 'message', type: 'string', example: 'Certificate not found.'),
+                        new OA\Property(property: 'general', type: 'object'),
                     ]
                 )
             ),
@@ -73,6 +76,7 @@ class CertificateController extends Controller
             return response()->json([
                 'exists' => false,
                 'message' => 'Certificate not found.',
+                'general' => GeneralApiData::array(),
             ], 404);
         }
 
@@ -80,6 +84,7 @@ class CertificateController extends Controller
             'exists' => true,
             'certificate_code' => $certificate->certificate_code,
             'status' => $certificate->status,
+            'general' => GeneralApiData::array(),
         ]);
     }
 
@@ -100,16 +105,18 @@ class CertificateController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Certificate is verified — full record returned. If the certificate exists but is still pending, a status message is returned instead (same 200 status, no `data` envelope).',
+                description: 'Certificate is verified — full record returned. If the certificate exists but is still pending, a status message is returned instead (same 200 status, no `data` envelope). Every response also carries the site-wide `general` block.',
                 content: new OA\JsonContent(
                     oneOf: [
                         new OA\Schema(properties: [
                             new OA\Property(property: 'data', type: 'object'),
+                            new OA\Property(property: 'general', type: 'object'),
                         ]),
                         new OA\Schema(properties: [
                             new OA\Property(property: 'certificate_code', type: 'string', example: 'DERT-12294'),
                             new OA\Property(property: 'status', type: 'string', example: 'pending'),
                             new OA\Property(property: 'message', type: 'string', example: 'This certificate is currently pending verification. Please check back later.'),
+                            new OA\Property(property: 'general', type: 'object'),
                         ]),
                     ]
                 )
@@ -120,6 +127,7 @@ class CertificateController extends Controller
                 content: new OA\JsonContent(
                     properties: [
                         new OA\Property(property: 'message', type: 'string', example: 'Certificate not found.'),
+                        new OA\Property(property: 'general', type: 'object'),
                     ]
                 )
             ),
@@ -134,6 +142,7 @@ class CertificateController extends Controller
         if (! $certificate) {
             return response()->json([
                 'message' => 'Certificate not found.',
+                'general' => GeneralApiData::array(),
             ], 404);
         }
 
@@ -142,11 +151,13 @@ class CertificateController extends Controller
                 'certificate_code' => $certificate->certificate_code,
                 'status' => $certificate->status,
                 'message' => 'This certificate is currently pending verification. Please check back later.',
+                'general' => GeneralApiData::array(),
             ]);
         }
 
         $certificate->load('instructorReviews');
 
-        return new CertificateResource($certificate);
+        return (new CertificateResource($certificate))
+            ->additional(['general' => GeneralApiData::array()]);
     }
 }

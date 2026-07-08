@@ -13,8 +13,8 @@ class SiteContentController extends Controller
 {
     /** @var array<string, list<string>> */
     private const SECTION_KEYS = [
-        'about' => ['about_heading', 'about_body', 'about_mission'],
-        'contact' => ['contact_email', 'contact_phone', 'contact_address', 'social_facebook', 'social_twitter', 'social_linkedin'],
+        'about' => ['about_heading', 'about_sub_logo', 'about_body', 'about_mission'],
+        'contact' => ['contact_sub_title', 'contact_email', 'contact_phone', 'contact_address', 'social_facebook', 'social_twitter', 'social_linkedin'],
     ];
 
     public function edit(string $section): View

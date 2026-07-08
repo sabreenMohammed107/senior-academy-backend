@@ -4,6 +4,7 @@
         'about_sub_logo' => ['label' => 'Sub Logo', 'type' => 'text'],
         'about_body' => ['label' => 'Body', 'type' => 'textarea'],
         'about_mission' => ['label' => 'Mission Statement', 'type' => 'textarea'],
+        'contact_sub_title' => ['label' => 'Sub Title', 'type' => 'text'],
         'contact_email' => ['label' => 'Contact Email', 'type' => 'text'],
         'contact_phone' => ['label' => 'Contact Phone', 'type' => 'text'],
         'contact_address' => ['label' => 'Address', 'type' => 'textarea'],
